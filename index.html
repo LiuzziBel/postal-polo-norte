@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Correo del Polo Norte · Carta a Papá Noel</title>
+  <meta name="description" content="Escribile tu carta a Papá Noel en la Oficina Postal Mágica del Polo Norte con elfos animados, sellos de lacre, estampillas y certificado oficial.">
+  <meta property="og:title" content="Correo Oficial del Polo Norte · Carta a Papá Noel">
+  <meta property="og:description" content="Fábrica de juguetes animada con elfos, sellos de lacre, estampillas coleccionables, vuelo con aurora boreal y certificado oficial del Polo Norte.">
+  <meta property="og:image" content="assets/taller-fondo-vacio.jpg">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <nav class="lang-switch" aria-label="Idioma">
+    <button type="button" data-lang="es" class="on">ES</button>
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="pt">PT</button>
+  </nav>
+  <button id="soundBtn" class="sound-btn" aria-label="Activar o silenciar música y sonidos" title="Música y sonido">🎵</button>
+
+  <!-- PUERTA DE PASE DORADO (se abre automático con el QR del PDF o ingresando la clave) -->
+  <div class="pass-gate" id="passGate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="pass-card">
+      <div class="pass-card-inner">
+        <img class="pass-seal" src="assets/sello-estrella.png" alt="" aria-hidden="true">
+        <p class="kicker" data-i18n="gateKicker">★ Correo Oficial del Polo Norte ★</p>
+        <h2 id="gateTitle" data-i18n="gateTitle">Pase Dorado del Polo Norte</h2>
+        <p class="pass-sub" data-i18n="gateSub">Ingresá la clave mágica de tu Pase Dorado para abrir las puertas de la Fábrica de Juguetes.</p>
+        <form class="pass-form" id="passForm" autocomplete="off">
+          <input class="pass-input" id="passInput" type="text" maxlength="24" placeholder="CLAVE DE TU PASE" aria-label="Clave del Pase Dorado" required>
+          <button type="submit" class="btn" data-i18n="gateBtn">✨ Abrir la Oficina Postal</button>
+        </form>
+        <p class="pass-err" id="passErr" aria-live="polite"></p>
+        <div class="pass-buy">
+          <span data-i18n="gateNoPass">¿Todavía no tenés tu Pase Dorado?</span>
+          <a id="gateBuyLink" href="https://libelcraft.com" target="_blank" rel="noopener" data-i18n="gateBuyCta">Conseguilo con el Kit Navideño acá ➜</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1 · BIENVENIDA · CALENDARIO SUPERIOR + FÁBRICA DE JUGUETES ANIMADA -->
+    <section class="screen active" id="s-intro">
+      <!-- Calendario contador centrado en el margen superior, fuera del cuadro de los elfos -->
+      <div class="xmas-cal" aria-live="polite">
+        <div class="cal-rings" aria-hidden="true"><span></span><span></span></div>
+        <div class="cal-head" data-i18n="calHead">NAVIDAD</div>
+        <div class="cal-body">
+          <span class="cal-side" data-i18n="calPrefix">FALTAN</span>
+          <div class="cal-num"><span class="daysLeft">…</span></div>
+          <span class="cal-side" data-i18n="calSuffix">DÍAS</span>
+        </div>
+      </div>
+
+      <div class="workshop-wrap">
+        <div class="workshop-stage" id="workshopStage" aria-label="Fábrica de juguetes del Polo Norte animada">
+          <!-- Capa 1: Fondo del taller + ventana nevada + engranajes girando + chimenea viva -->
+          <div class="ws-bg-layer" id="wsBgLayer">
+            <img class="ws-bg" src="assets/taller-fondo-vacio.jpg" alt="">
+            <!-- Engranajes de madera girando sobre los del fondo -->
+            <svg class="ws-gear gear-a" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 18a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0 14a18 18 0 1 1 0 36 18 18 0 1 1 0-36z" fill="currentColor"/>
+              <g fill="currentColor">
+                <rect x="45" y="4" width="10" height="14" rx="2"/><rect x="45" y="82" width="10" height="14" rx="2"/>
+                <rect x="4" y="45" width="14" height="10" rx="2"/><rect x="82" y="45" width="14" height="10" rx="2"/>
+                <rect x="45" y="4" width="10" height="14" rx="2" transform="rotate(45 50 50)"/><rect x="45" y="82" width="10" height="14" rx="2" transform="rotate(45 50 50)"/>
+                <rect x="4" y="45" width="14" height="10" rx="2" transform="rotate(45 50 50)"/><rect x="82" y="45" width="14" height="10" rx="2" transform="rotate(45 50 50)"/>
+                <rect x="47" y="24" width="6" height="52"/><rect x="24" y="47" width="52" height="6"/>
+              </g>
+            </svg>
+            <svg class="ws-gear gear-b" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 20a30 30 0 1 0 0 60 30 30 0 1 0 0-60zm0 14a16 16 0 1 1 0 32 16 16 0 1 1 0-32z" fill="currentColor"/>
+              <g fill="currentColor">
+                <rect x="45" y="5" width="10" height="14" rx="2"/><rect x="45" y="81" width="10" height="14" rx="2"/>
+                <rect x="5" y="45" width="14" height="10" rx="2"/><rect x="81" y="45" width="14" height="10" rx="2"/>
+                <rect x="45" y="5" width="10" height="14" rx="2" transform="rotate(45 50 50)"/><rect x="45" y="81" width="10" height="14" rx="2" transform="rotate(45 50 50)"/>
+                <rect x="5" y="45" width="14" height="10" rx="2" transform="rotate(45 50 50)"/><rect x="81" y="45" width="14" height="10" rx="2" transform="rotate(45 50 50)"/>
+                <rect x="47" y="26" width="6" height="48"/><rect x="26" y="47" width="48" height="6"/>
+              </g>
+            </svg>
+            <div class="ws-window-snow" id="wsWindowSnow" aria-hidden="true"></div>
+            <div class="ws-fire" aria-hidden="true"></div>
+            <div class="ws-lights" id="wsLights" aria-hidden="true"></div>
+          </div>
+
+          <!-- Capa 2: Los 3 elfos animados en vivo -->
+          <div class="ws-cast" id="wsCast">
+            <button type="button" class="elf-actor elf-left" id="elfLeft" aria-label="Elfa saludando">
+              <div class="elf-rig">
+                <img class="elfa-hand" id="elfaHand" src="assets/elfa-mano.png" alt="">
+                <img class="elfa-body" src="assets/elfa-cuerpo.png" alt="Elfa navideña saludando en el taller">
+              </div>
+            </button>
+
+            <button type="button" class="elf-actor elf-center" id="elfCenter" aria-label="Elfo cartero agarrando la carta">
+              <div class="elf-rig">
+                <img src="assets/elfo-jefe.png" alt="Elfo cartero preparando tu carta para Papá Noel">
+              </div>
+              <div class="magic-letter" id="magicLetter">
+                <span class="letter-aura" aria-hidden="true"></span>
+                <img src="assets/sobre-magico.png" alt="Carta sellada con lacre rojo para Papá Noel">
+              </div>
+            </button>
+
+            <button type="button" class="elf-actor elf-right" id="elfRight" aria-label="Elfito tocando la campanita">
+              <div class="elf-rig" id="elfRightRig">
+                <img src="assets/elfito-campana.png" alt="Elfito haciendo sonar su campanita dorada">
+                <span class="bell-ring-fx" aria-hidden="true">♪</span>
+                <span class="bell-ring-fx fx2" aria-hidden="true">♫</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Capa 3: Mostrador de madera del taller en primer plano -->
+          <div class="ws-counter" id="wsCounter" aria-hidden="true">
+            <div class="ws-counter-top"></div>
+            <div class="ws-counter-edge"></div>
+          </div>
+
+          <!-- Capa 4: Polvillo mágico, viñeta y cartel en vivo -->
+          <div class="ws-dust" id="wsDust" aria-hidden="true"></div>
+          <div class="ws-vignette" aria-hidden="true"></div>
+          <div class="ws-badge" data-i18n="wsLiveBadge">● EN VIVO · FÁBRICA DE JUGUETES DEL POLO NORTE</div>
+        </div>
+
+        <!-- Franja del mostrador con el mensaje único de los elfos (nunca tapa la carta ni en celu) -->
+        <div class="ws-speech-bar">
+          <div class="elf-bubble" id="elfBubble">
+            <span id="elfSpeech" data-i18n="elfWelcome">Somos los elfos encargados de llevar tu carta al Polo Norte para entregársela a Papá Noel</span>
+          </div>
+        </div>
+
+        <div class="intro-card">
+          <p class="kicker" data-i18n="introKicker">★ Correo Oficial del Polo Norte ★</p>
+          <h1><span class="h1-top" data-i18n="introH1Top">Oficina Postal</span> <span class="h1-script" data-i18n="introH1Sub">de Papá Noel</span></h1>
+          <button class="btn big" id="startBtn" data-i18n="startBtn">✉ Escribir mi carta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · LA CARTA (estilo postal antigua mágica del Polo Norte) -->
+    <section class="screen" id="s-letter">
+      <form class="paper" id="letterForm" novalidate autocomplete="off">
+        <div class="paper-inner">
+          <img class="paper-garland" src="assets/guirnalda.png" alt="" aria-hidden="true">
+
+          <div class="paper-stamps" aria-hidden="true">
+            <span class="rubber-express" data-i18n="stampExpress">ENTREGA ESPECIAL</span>
+            <svg class="letter-postmark" viewBox="0 0 170 96">
+              <defs><path id="lpmArc" d="M48,48 m-33,0 a33,33 0 1,1 66,0 a33,33 0 1,1 -66,0"/></defs>
+              <circle cx="48" cy="48" r="42" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="14 2 48 2"/>
+              <circle cx="48" cy="48" r="24" fill="none" stroke="currentColor" stroke-width="1.3"/>
+              <text font-size="8.6" font-family="Cinzel, serif" font-weight="700" letter-spacing="1.4" fill="currentColor"><textPath id="lpmRing" href="#lpmArc">CORREO POLO NORTE ★ EXPRESS ★</textPath></text>
+              <text x="48" y="45" text-anchor="middle" font-size="13" fill="currentColor">❄</text>
+              <text x="48" y="59" text-anchor="middle" font-size="7.5" font-family="Cinzel, serif" font-weight="700" letter-spacing="1" fill="currentColor">DEC · 25</text>
+              <path d="M94,28 q8,-5 16,0 t16,0 t16,0 t16,0 M94,41 q8,-5 16,0 t16,0 t16,0 t16,0 M94,54 q8,-5 16,0 t16,0 t16,0 t16,0 M94,67 q8,-5 16,0 t16,0 t16,0 t16,0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <header class="paper-head">
+            <p class="kicker" data-i18n="letterKicker">Oficina Postal de Papá Noel · Círculo Polar Ártico</p>
+            <h2 data-i18n="letterHead">Querido Papá Noel:</h2>
+          </header>
+
+          <p class="line-row">
+            <span data-i18n="rowName">Me llamo</span> <input class="hand" name="name" id="fName" maxlength="24" placeholder="tu nombre" required>,
+            <span data-i18n="rowAge1">tengo</span> <input class="hand short" name="age" id="fAge" type="number" min="1" max="15" placeholder="__"> <span data-i18n="rowAge2">años y vivo en</span>
+            <span class="nowrap"><input class="hand" name="city" id="fCity" maxlength="30" placeholder="tu ciudad">.</span>
+          </p>
+
+          <label class="label" for="fMsg" data-i18n="msgLabel">Te quiero contar que…</label>
+          <textarea class="hand lined" id="fMsg" name="msg" rows="4" maxlength="400" placeholder="Escribí acá lo que quieras contarle a Papá Noel"></textarea>
+
+          <p class="label" data-i18n="wishesLabel">Mis deseos para esta Navidad son:</p>
+          <ol class="wishes">
+            <li><input class="hand" name="w1" id="w1" maxlength="40" placeholder="deseo n° 1"></li>
+            <li><input class="hand" name="w2" id="w2" maxlength="40" placeholder="deseo n° 2"></li>
+            <li><input class="hand" name="w3" id="w3" maxlength="40" placeholder="deseo n° 3"></li>
+          </ol>
+
+          <p class="label" data-i18n="behavedLabel">Este año me porté…</p>
+          <div class="chips" role="radiogroup">
+            <label><input type="radio" name="behaved" value="0" checked><span data-i18n="behaved0">¡Muy, muy bien!</span></label>
+            <label><input type="radio" name="behaved" value="1"><span data-i18n="behaved1">Bien</span></label>
+            <label><input type="radio" name="behaved" value="2"><span data-i18n="behaved2">Estoy mejorando 😊</span></label>
+          </div>
+
+          <p class="error" id="formError" aria-live="polite"></p>
+          <div class="paper-foot">
+            <span class="sig-hint"><span data-i18n="sigWithLove">Con cariño,</span> <b id="sigName">…</b></span>
+            <button type="submit" class="btn" data-i18n="foldBtn">Doblar mi carta ➜</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3 · EL SOBRE (postal antigua + 8 sellos de lacre sin fondo + 6 estampillas) -->
+    <section class="screen" id="s-envelope">
+      <h2 class="screen-title" id="envTitle">Guardando tu carta en el sobre…</h2>
+      <div class="env-stage">
+        <div class="envelope" id="envelope">
+          <!-- dorso (solapa + sello postal del Polo Norte + lacre) -->
+          <div class="env-side env-back">
+            <div class="env-lining"></div>
+            <div class="env-letter" id="envLetter"><span data-i18n="envLetterTxt">Querido Papá Noel…</span></div>
+            <div class="env-pocket">
+              <span class="env-back-mark" data-i18n="envBackMark">★ CORREO OFICIAL DEL POLO NORTE · VÍA AÉREA ★</span>
+            </div>
+            <div class="env-flap" id="envFlap">
+              <svg class="flap-stamp" viewBox="0 0 110 110" aria-hidden="true">
+                <defs><path id="flapArc" d="M55,55 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0"/></defs>
+                <circle cx="55" cy="55" r="46" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="55" cy="55" r="27" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <text font-size="8.6" font-family="Cinzel, serif" font-weight="700" letter-spacing="1.6" fill="currentColor"><textPath id="flapRing" href="#flapArc">POLO NORTE ★ CORREO NAVIDEÑO ★</textPath></text>
+                <text x="55" y="61" text-anchor="middle" font-size="18" fill="currentColor">❄</text>
+              </svg>
+            </div>
+            <div class="seal-spot" id="sealSpot"></div>
+          </div>
+
+          <!-- frente (postal antigua del Polo Norte: borde correo aéreo rojo y verde, sellos y estampilla) -->
+          <div class="env-side env-front">
+            <div class="env-front-inner">
+              <div class="addr-from">
+                <small data-i18n="addrFrom">Remitente:</small>
+                <b id="fromName"></b>
+                <span id="fromCity"></span>
+              </div>
+
+              <div class="env-express" aria-hidden="true">
+                <span data-i18n="stampExpress">ENTREGA ESPECIAL</span>
+              </div>
+
+              <div class="addr-to">
+                <div class="addr-ornament" aria-hidden="true">❧ ✦ ☙</div>
+                <small data-i18n="addrTo">Correo Express de Renos · Para:</small>
+                <b data-i18n="santaName">Papá Noel</b>
+                <span data-i18n-html="santaAddr">Oficina Postal del Polo Norte<br>Círculo Polar Ártico ❄</span>
+                <div class="addr-ornament bot" aria-hidden="true">✦ · ❄ · ✦</div>
+              </div>
+
+              <div class="stamp-slot" id="stampSlot"><span data-i18n-html="stampHint">Pegá tu<br>estampilla</span></div>
+
+              <svg class="postmark" id="postmark" viewBox="0 0 176 104" aria-hidden="true">
+                <defs><path id="pmArc" d="M52,52 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0"/></defs>
+                <circle cx="52" cy="52" r="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="18 2 52 2"/>
+                <circle cx="52" cy="52" r="26" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <text font-size="9.5" font-family="Cinzel, serif" font-weight="700" letter-spacing="1.4" fill="currentColor"><textPath id="pmRing" href="#pmArc">POLO NORTE ★ CORREO MÁGICO ★</textPath></text>
+                <text x="52" y="47" text-anchor="middle" font-size="11" fill="currentColor">❄</text>
+                <text id="pmDate" x="52" y="61" text-anchor="middle" font-size="9.5" font-family="Cinzel, serif" font-weight="700" fill="currentColor">24 DIC</text>
+                <path d="M100,28 q8,-6 16,0 t16,0 t16,0 t16,0 M100,43 q8,-6 16,0 t16,0 t16,0 t16,0 M100,58 q8,-6 16,0 t16,0 t16,0 t16,0 M100,73 q8,-6 16,0 t16,0 t16,0 t16,0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tray" id="sealTray" hidden>
+        <p data-i18n="pickSeal">Elegí tu sello de lacre:</p>
+        <div class="tray-items seal-grid" id="sealOptions"></div>
+      </div>
+      <div class="tray" id="stampTray" hidden>
+        <p data-i18n="pickStamp">Elegí tu estampilla para pegar en el sobre:</p>
+        <div class="tray-items stamp-grid" id="stampOptions"></div>
+      </div>
+      <button class="btn big" id="sendBtn" hidden data-i18n="sendBtn">🦌 Enviar al Polo Norte</button>
+    </section>
+
+    <!-- 4 · EL VIAJE -->
+    <section class="screen" id="s-flight">
+      <div class="sky" id="sky">
+        <div class="aurora"></div>
+        <div class="moon"></div>
+        <svg class="sleigh" id="sleigh" viewBox="0 0 220 60" aria-hidden="true">
+          <g fill="#0b1630" stroke="#0b1630" stroke-linecap="round">
+            <!-- trineo -->
+            <path d="M8,30 h44 q10,0 12,-12 l3,-7 h-6 l-3,7 q-2,6 -8,6 h-40 z" stroke-width="1"/>
+            <circle cx="26" cy="20" r="7"/><path d="M20,16 l6,-12 l7,10z"/>
+            <path d="M2,40 h52 q10,0 10,-8" fill="none" stroke-width="2.5"/>
+            <path d="M14,32 v8 M44,32 v8" stroke-width="2"/>
+            <!-- riendas -->
+            <path d="M60,16 L120,24 L180,20" fill="none" stroke-width="0.8"/>
+            <!-- reno 1 -->
+            <g transform="translate(92,6)">
+              <ellipse cx="30" cy="22" rx="17" ry="7"/>
+              <path d="M42,19 L49,8 L53,10 L46,24z"/>
+              <ellipse cx="54" cy="8" rx="6" ry="3.4"/>
+              <path d="M51,5 L47,-3 M49,1 L45,0 M55,5 L57,-3 M56,1 L60,-1" fill="none" stroke-width="1.6"/>
+              <path d="M18,27 L9,37 M23,28 L18,39 M38,28 L46,36 M42,27 L52,32" fill="none" stroke-width="2.4"/>
+            </g>
+            <!-- reno 2 (Rudolph) -->
+            <g transform="translate(150,2)">
+              <ellipse cx="30" cy="22" rx="17" ry="7"/>
+              <path d="M42,19 L49,8 L53,10 L46,24z"/>
+              <ellipse cx="54" cy="8" rx="6" ry="3.4"/>
+              <path d="M51,5 L47,-3 M49,1 L45,0 M55,5 L57,-3 M56,1 L60,-1" fill="none" stroke-width="1.6"/>
+              <path d="M18,27 L9,37 M23,28 L18,39 M38,28 L46,36 M42,27 L52,32" fill="none" stroke-width="2.4"/>
+              <circle cx="60.5" cy="8.5" r="2.4" fill="#ff3b3b" stroke="none" class="rudolph"/>
+            </g>
+          </g>
+        </svg>
+        <div class="flying-env" id="flyEnv"></div>
+      </div>
+
+      <div class="tracker">
+        <p class="kicker"><span data-i18n="trackKicker">Seguimiento mágico</span> · <span id="trackId"></span></p>
+        <svg viewBox="0 0 340 116" class="route" aria-hidden="true">
+          <path id="routePath" d="M28,92 C 88,12 180,116 292,26" fill="none" stroke="#c49a3c" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+          <circle cx="28" cy="92" r="6" fill="#a3192a"/>
+          <text x="6" y="110" text-anchor="start" class="route-label" id="routeFrom">Tu casa</text>
+          <text x="292" y="14" text-anchor="middle" font-size="16">❄</text>
+          <text x="334" y="48" text-anchor="end" class="route-label" id="routeTo">Polo Norte</text>
+          <g id="routeDot"><rect x="-9" y="-6" width="18" height="12" rx="1.5" fill="#fbf4e3" stroke="#6e1020"/><path d="M-9,-6 L0,1 L9,-6" fill="none" stroke="#6e1020"/></g>
+        </svg>
+        <ul class="steps" id="steps">
+          <li data-i18n="step0">Los elfos carteros recogieron tu carta</li>
+          <li data-i18n="step1">Volando sobre montañas y océanos</li>
+          <li data-i18n="step2">Atravesando la aurora boreal</li>
+          <li data-i18n="step3">¡Llegó al taller de Papá Noel!</li>
+        </ul>
+        <p class="km"><b id="km">0</b> <span data-i18n="kmLeft">km para llegar</span></p>
+      </div>
+    </section>
+
+    <!-- 5 · CERTIFICADO -->
+    <section class="screen" id="s-cert">
+      <div class="cert" id="cert">
+        <img src="assets/tambor.png" class="cert-deco left" alt="">
+        <img src="assets/estampilla-reno.png" class="cert-deco right" id="certStamp" alt="">
+        <p class="kicker" data-i18n="certKicker">Polo Norte · Taller de Papá Noel</p>
+        <h2 data-i18n="certTitle">¡Carta recibida!</h2>
+        <p class="cert-text" id="cText"></p>
+        <div class="cert-wishes">
+          <p data-i18n="certWishesTitle">Deseos anotados en el Libro Mágico:</p>
+          <ul id="cWishes"></ul>
+        </div>
+        <p class="cert-behaved" id="cBehaved"></p>
+        <div class="cert-foot">
+          <div class="sign"><span class="sig" data-i18n="santaName">Papá Noel</span><small data-i18n="santaName">Papá Noel</small></div>
+          <div class="cert-seal" id="cSeal"></div>
+          <div class="sign"><span class="sig">Jingle</span><small data-i18n="elfRole">Jefe de Elfos Carteros</small></div>
+        </div>
+        <p class="cert-num"><span data-i18n="certNumLbl">Carta N°</span> <span id="cNum"></span></p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="printBtn" data-i18n="printBtn">🖨 Guardar mi certificado</button>
+        <button class="btn ghost" id="againBtn" data-i18n="againBtn">✉ Escribir otra carta</button>
+      </div>
+      <p class="tiny light" id="certCountdown">Papá Noel lee todas las cartas antes de Nochebuena. ¡Faltan <b class="daysLeft">…</b> noches!</p>
+
+      <!-- Bloque discreto para adultos (se oculta al imprimir) -->
+      <aside class="parents-card">
+        <p class="parents-kicker" data-i18n="parentsKicker">★ Para mamá y papá · Papelería imprimible ★</p>
+        <p class="parents-text" data-i18n="parentsText">¿Te gustaron estas acuarelas? Imprimí en casa el Kit Navideño a juego: tags para regalos, tarjetas, postales, individuales de mesa y certificado de la Lista Buena.</p>
+        <a class="parents-link" id="kitLink" href="https://libelcraft.com" target="_blank" rel="noopener" data-i18n="parentsCta">Ver Kit Imprimible Navidad Vintage ➜</a>
+      </aside>
+      <p class="credit" data-i18n-html="credit">Hecho con cariño por <a href="https://libelcraft.com" target="_blank" rel="noopener">Libelcraft</a></p>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
