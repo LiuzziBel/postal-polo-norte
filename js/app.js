@@ -268,6 +268,11 @@
     $('#w2').placeholder = t.phWish[1];
     $('#w3').placeholder = t.phWish[2];
     if ($('#passInput')) $('#passInput').placeholder = t.gatePh;
+    if ($('#magicLetter')) {
+      const cleanBtn = t.startBtn.replace(/^[^A-Za-zÀ-ÿ]+/, '').trim();
+      $('#magicLetter').setAttribute('aria-label', cleanBtn);
+      $('#magicLetter').title = cleanBtn;
+    }
     if (vipName) $('#elfSpeech').textContent = t.elfWelcomeVip(vipName);
     $('#pmRing').textContent = t.pmRing;
     if ($('#lpmRing')) $('#lpmRing').textContent = t.lpmRing;
@@ -499,7 +504,12 @@
   });
 
   /* ---------- 1 → 2 ---------- */
-  $('#startBtn').addEventListener('click', () => { chime(); show('s-letter'); setTimeout(() => $('#fName').focus(), 500); });
+  function openLetter() {
+    chime();
+    show('s-letter');
+    setTimeout(() => $('#fName').focus(), 500);
+  }
+  $('#startBtn').addEventListener('click', openLetter);
   $('#fName').addEventListener('input', (e) => ($('#sigName').textContent = e.target.value.trim() || '…'));
 
   /* ---------- 2 → 3 : doblar la carta ---------- */
@@ -752,11 +762,18 @@
     burstSparks(e.clientX - sr.left, e.clientY - sr.top, 12);
     chime();
   });
-  $('#elfCenter').addEventListener('click', (e) => {
+  $('#elfCenterBtn').addEventListener('click', (e) => {
     const el = $('#elfCenter'), sr = wsStage.getBoundingClientRect();
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     burstSparks(e.clientX - sr.left, e.clientY - sr.top, 14);
     sparkle();
+  });
+  $('#magicLetter').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const sr = wsStage.getBoundingClientRect();
+    burstSparks(e.clientX - sr.left, e.clientY - sr.top, 16);
+    sparkle();
+    openLetter();
   });
   $('#elfRight').addEventListener('click', (e) => {
     const el = $('#elfRight'), sr = wsStage.getBoundingClientRect();
