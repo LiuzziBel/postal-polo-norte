@@ -30,6 +30,9 @@
       introH1Top: 'Oficina Postal',
       introH1Sub: 'de Papá Noel',
       startBtn: '✉ Escribir mi carta',
+      letterHint: 'Hacé clic en el sobre para escribir tu carta',
+      mapStop1: 'Montañas y océanos',
+      mapStop2: 'Aurora boreal',
       stampExpress: 'ENTREGA ESPECIAL',
       lpmRing: 'CORREO POLO NORTE ★ EXPRESS ★',
       flapRing: 'POLO NORTE ★ CORREO NAVIDEÑO ★',
@@ -101,6 +104,9 @@
       introH1Top: 'Post Office',
       introH1Sub: 'of Santa Claus',
       startBtn: '✉ Write my letter',
+      letterHint: 'Click the envelope to write your letter',
+      mapStop1: 'Mountains & oceans',
+      mapStop2: 'Northern Lights',
       stampExpress: 'SPECIAL DELIVERY',
       lpmRing: 'NORTH POLE MAIL ★ EXPRESS ★',
       flapRing: 'NORTH POLE ★ HOLIDAY POST ★',
@@ -172,6 +178,9 @@
       introH1Top: 'Correio Mágico',
       introH1Sub: 'do Papai Noel',
       startBtn: '✉ Escrever minha carta',
+      letterHint: 'Clique no envelope para escrever sua carta',
+      mapStop1: 'Montanhas e oceanos',
+      mapStop2: 'Aurora boreal',
       stampExpress: 'ENTREGA ESPECIAL',
       lpmRing: 'CORREIO POLO NORTE ★ EXPRESS ★',
       flapRing: 'POLO NORTE ★ CORREIO DE NATAL ★',
@@ -509,7 +518,15 @@
     show('s-letter');
     setTimeout(() => $('#fName').focus(), 500);
   }
-  $('#startBtn').addEventListener('click', openLetter);
+  if ($('#startBtn')) $('#startBtn').addEventListener('click', openLetter);
+  if ($('#letterHint')) {
+    $('#letterHint').addEventListener('click', (e) => {
+      const sr = wsStage.getBoundingClientRect();
+      burstSparks(e.clientX - sr.left, e.clientY - sr.top, 14);
+      sparkle();
+      openLetter();
+    });
+  }
   $('#fName').addEventListener('input', (e) => ($('#sigName').textContent = e.target.value.trim() || '…'));
 
   /* ---------- 2 → 3 : doblar la carta ---------- */
@@ -609,6 +626,43 @@
 
   function hash(str) { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 
+  /* Interactividad del mapa del viaje: tocar cualquier parada o el mapa lanza chispas y sonido */
+  function burstMapSparks(clientX, clientY, count = 10) {
+    const frame = $('#mapFrame');
+    if (!frame) return;
+    const r = frame.getBoundingClientRect();
+    const x = clientX - r.left, y = clientY - r.top;
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'spark';
+      Object.assign(sp.style, { left: x + 'px', top: y + 'px', zIndex: 8 });
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const dist = 18 + Math.random() * 34;
+      sp.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      sp.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+      frame.appendChild(sp); setTimeout(() => sp.remove(), 1100);
+    }
+  }
+  if ($('#mapFrame')) {
+    $('#mapFrame').addEventListener('click', (e) => {
+      burstMapSparks(e.clientX, e.clientY, 10);
+      bell(1396, 0, 0.7, 0.08);
+    });
+    document.querySelectorAll('.map-node').forEach((node) => {
+      const onTap = (e) => {
+        e.stopPropagation();
+        const idx = Number(node.dataset.step || 0);
+        const stepTxt = T()['step' + idx];
+        if (stepTxt && $('#mapStatusPill')) $('#mapStatusPill').textContent = stepTxt;
+        const rect = node.getBoundingClientRect();
+        burstMapSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+        bell(1174 + idx * 180, 0, 0.85, 0.09);
+      };
+      node.addEventListener('click', onTap);
+      node.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(e); } });
+    });
+  }
+
   async function startFlight() {
     const sky = $('#sky'), t = T();
     if (!sky.querySelector('.star')) {
@@ -624,7 +678,12 @@
     $('#trackId').textContent = id;
     $('#routeFrom').textContent = state.city ? state.city.slice(0, 18) : t.routeHome;
     const steps = [...document.querySelectorAll('#steps li')];
+    const nodes = [...document.querySelectorAll('.map-node')];
     steps.forEach((li) => (li.className = ''));
+    nodes.forEach((n) => n.classList.remove('done', 'current'));
+    if ($('#mapStatusPill')) $('#mapStatusPill').textContent = t.step0;
+    if ($('#mapBarFill')) $('#mapBarFill').style.width = '0%';
+    if ($('#mapPct')) $('#mapPct').textContent = '0%';
 
     show('s-flight');
     const fly = $('#flyEnv'), sl = $('#sleigh');
@@ -644,25 +703,52 @@
       sky.appendChild(s); setTimeout(() => s.remove(), 1100);
     }, 60);
 
-    const path = $('#routePath'), dot = $('#routeDot'), L = path.getTotalLength();
+    const path = $('#routePath'), routeTrail = $('#routeTrail'), dot = $('#routeDot'), L = path.getTotalLength();
+    if (routeTrail) {
+      routeTrail.style.strokeDasharray = String(L);
+      routeTrail.style.strokeDashoffset = String(L);
+    }
     const total = 9000 + (hash(state.city || state.name) % 7000);
-    const DUR = 9500, t0 = performance.now();
-    const thresholds = [0, .3, .62, 1];
+    const DUR = 9800, t0 = performance.now();
+    const thresholds = [0, .35, .68, .99];
+    let lastStage = -1;
     await new Promise((done) => {
       (function tick(now) {
         const p = Math.min(1, (now - t0) / DUR), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
         const pt = path.getPointAtLength(e * L);
-        dot.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+        const pt2 = path.getPointAtLength(Math.min(L, e * L + 6));
+        const ang = Math.max(-24, Math.min(24, Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * (180 / Math.PI)));
+        dot.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+        if (routeTrail) routeTrail.style.strokeDashoffset = String(L * (1 - e));
+        const pct = Math.round(e * 100);
+        if ($('#mapPct')) $('#mapPct').textContent = pct + '%';
+        if ($('#mapBarFill')) $('#mapBarFill').style.width = pct + '%';
         $('#km').textContent = Math.round(total * (1 - e)).toLocaleString(T().locale);
+        let activeStage = 0;
         steps.forEach((li, i) => {
           const reached = e >= thresholds[i], next = thresholds[i + 1] ?? 2;
-          li.className = reached ? (e < next && i < 3 ? 'current' : 'done') : '';
+          const cls = reached ? (e < next && i < 3 ? 'current' : 'done') : '';
+          li.className = cls;
+          if (nodes[i]) {
+            nodes[i].classList.toggle('done', cls === 'done');
+            nodes[i].classList.toggle('current', cls === 'current');
+          }
+          if (reached) activeStage = i;
         });
+        if (activeStage !== lastStage) {
+          lastStage = activeStage;
+          if ($('#mapStatusPill')) $('#mapStatusPill').textContent = T()['step' + activeStage];
+          if (activeStage > 0 && activeStage < 3) bell(1046 + activeStage * 220, 0, 0.8, 0.06);
+        }
         p < 1 ? requestAnimationFrame(tick) : done();
       })(t0);
     });
     clearInterval(trail);
     steps.forEach((li) => (li.className = 'done'));
+    nodes.forEach((n) => { n.classList.remove('current'); n.classList.add('done'); });
+    if ($('#mapStatusPill')) $('#mapStatusPill').textContent = T().step3;
+    if ($('#mapPct')) $('#mapPct').textContent = '100%';
+    if ($('#mapBarFill')) $('#mapBarFill').style.width = '100%';
     sparkle();
     await wait(1600);
     showCert();

@@ -125,10 +125,14 @@
             <div class="ws-counter-edge"></div>
           </div>
 
-          <!-- Capa 4: Polvillo mágico, viñeta y cartel en vivo -->
+          <!-- Capa 4: Polvillo mágico, viñeta, cartel en vivo y aviso junto al sobre -->
           <div class="ws-dust" id="wsDust" aria-hidden="true"></div>
           <div class="ws-vignette" aria-hidden="true"></div>
           <div class="ws-badge" data-i18n="wsLiveBadge">● EN VIVO · FÁBRICA DE JUGUETES DEL POLO NORTE</div>
+          <button type="button" class="letter-hint" id="letterHint">
+            <span class="hint-arrow" aria-hidden="true">▲</span>
+            <span data-i18n="letterHint">Hacé clic en el sobre para escribir tu carta</span>
+          </button>
         </div>
 
         <!-- Franja del mostrador con el mensaje único de los elfos (nunca tapa la carta ni en celu) -->
@@ -141,7 +145,6 @@
         <div class="intro-card">
           <p class="kicker" data-i18n="introKicker">★ Correo Oficial del Polo Norte ★</p>
           <h1><span class="h1-top" data-i18n="introH1Top">Oficina Postal</span> <span class="h1-script" data-i18n="introH1Sub">de Papá Noel</span></h1>
-          <button class="btn big" id="startBtn" data-i18n="startBtn">✉ Escribir mi carta</button>
         </div>
       </div>
     </section>
@@ -311,22 +314,157 @@
       </div>
 
       <div class="tracker">
-        <p class="kicker"><span data-i18n="trackKicker">Seguimiento mágico</span> · <span id="trackId"></span></p>
-        <svg viewBox="0 0 340 116" class="route" aria-hidden="true">
-          <path id="routePath" d="M28,92 C 88,12 180,116 292,26" fill="none" stroke="#c49a3c" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
-          <circle cx="28" cy="92" r="6" fill="#a3192a"/>
-          <text x="6" y="110" text-anchor="start" class="route-label" id="routeFrom">Tu casa</text>
-          <text x="292" y="14" text-anchor="middle" font-size="16">❄</text>
-          <text x="334" y="48" text-anchor="end" class="route-label" id="routeTo">Polo Norte</text>
-          <g id="routeDot"><rect x="-9" y="-6" width="18" height="12" rx="1.5" fill="#fbf4e3" stroke="#6e1020"/><path d="M-9,-6 L0,1 L9,-6" fill="none" stroke="#6e1020"/></g>
-        </svg>
-        <ul class="steps" id="steps">
-          <li data-i18n="step0">Los elfos carteros recogieron tu carta</li>
-          <li data-i18n="step1">Volando sobre montañas y océanos</li>
-          <li data-i18n="step2">Atravesando la aurora boreal</li>
-          <li data-i18n="step3">¡Llegó al taller de Papá Noel!</li>
-        </ul>
-        <p class="km"><b id="km">0</b> <span data-i18n="kmLeft">km para llegar</span></p>
+        <div class="tracker-inner">
+          <header class="map-head">
+            <div class="map-head-left">
+              <span class="map-live"><i aria-hidden="true"></i><span data-i18n="trackKicker">Seguimiento mágico</span></span>
+              <span class="map-id" id="trackId">PN-2026-00000</span>
+            </div>
+            <div class="map-head-right">
+              <p class="km"><b id="km">0</b> <span data-i18n="kmLeft">km para llegar</span></p>
+              <span class="map-pct" id="mapPct">0%</span>
+            </div>
+          </header>
+
+          <div class="map-frame" id="mapFrame">
+            <svg viewBox="0 0 760 320" class="route" id="routeMap" role="img" aria-label="Mapa interactivo del viaje de la carta hacia el Polo Norte">
+              <defs>
+                <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0d1b38"/>
+                  <stop offset="52%" stop-color="#172d52"/>
+                  <stop offset="100%" stop-color="#1f3b61"/>
+                </linearGradient>
+                <linearGradient id="auroraMap" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#4be8a8" stop-opacity="0"/>
+                  <stop offset="30%" stop-color="#4be8a8" stop-opacity=".42"/>
+                  <stop offset="68%" stop-color="#a27cff" stop-opacity=".42"/>
+                  <stop offset="100%" stop-color="#ffe28a" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="trailGrad" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#e5b85c"/>
+                  <stop offset="60%" stop-color="#ffe699"/>
+                  <stop offset="100%" stop-color="#fff8d6"/>
+                </linearGradient>
+                <filter id="goldGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <!-- Fondo oceánico cartográfico antiguo + cuadrícula -->
+              <rect x="0" y="0" width="760" height="320" fill="url(#oceanGrad)"/>
+              <g stroke="rgba(226,194,122,0.12)" stroke-width="1" fill="none">
+                <line x1="0" y1="64" x2="760" y2="64"/>
+                <line x1="0" y1="128" x2="760" y2="128"/>
+                <line x1="0" y1="192" x2="760" y2="192"/>
+                <line x1="0" y1="256" x2="760" y2="256"/>
+                <line x1="126" y1="0" x2="126" y2="320"/>
+                <line x1="252" y1="0" x2="252" y2="320"/>
+                <line x1="380" y1="0" x2="380" y2="320"/>
+                <line x1="506" y1="0" x2="506" y2="320"/>
+                <line x1="632" y1="0" x2="632" y2="320"/>
+              </g>
+
+              <!-- Banda de aurora boreal en el Círculo Polar Ártico -->
+              <path class="map-aurora" d="M290,52 Q430,8 560,54 T760,36 L760,104 Q610,126 470,84 T290,94 Z" fill="url(#auroraMap)"/>
+
+              <!-- Siluetas cartográficas vintage (continente origen, cordillera, islas árticas y Polo Norte) -->
+              <g fill="#264552" stroke="rgba(218,186,118,0.45)" stroke-width="1.3">
+                <!-- Tierra de origen (abajo izquierda) -->
+                <path d="M18,236 Q48,204 108,214 Q160,224 196,262 Q212,292 178,314 L18,314 Z"/>
+                <!-- Cordilleras e islas en el camino (centro) -->
+                <path d="M250,158 Q298,128 358,142 Q404,154 416,188 Q392,216 332,214 Q276,210 246,184 Z"/>
+                <!-- Islas boreales -->
+                <path d="M446,96 Q486,74 532,88 Q556,102 544,124 Q504,138 462,126 Z"/>
+                <!-- Casquete Polar Norte (arriba derecha) -->
+                <path d="M564,52 Q618,22 694,28 Q744,34 752,82 Q744,122 686,128 Q620,130 584,104 Q554,84 564,52 Z" fill="#dce9f5" stroke="rgba(255,244,210,0.85)" stroke-width="1.8"/>
+              </g>
+
+              <!-- Pequeñas montañas nevadas decorativas y olas sobre el mapa -->
+              <g fill="rgba(246,236,214,0.38)" stroke="rgba(226,194,122,0.5)" stroke-width="1">
+                <polygon points="300,178 318,148 336,178"/>
+                <polygon points="326,182 348,142 370,182"/>
+                <polygon points="622,82 636,56 650,82" fill="rgba(255,255,255,0.75)"/>
+                <polygon points="644,86 662,50 680,86" fill="rgba(255,255,255,0.85)"/>
+              </g>
+              <g stroke="rgba(165,210,245,0.28)" stroke-width="1.4" fill="none" stroke-linecap="round">
+                <path d="M196,174 q10,-5 20,0 t20,0"/>
+                <path d="M220,248 q10,-5 20,0 t20,0"/>
+                <path d="M428,224 q10,-5 20,0 t20,0"/>
+                <path d="M530,176 q10,-5 20,0 t20,0"/>
+              </g>
+
+              <!-- Rosa de los vientos vintage (abajo derecha) -->
+              <g transform="translate(692, 260)" opacity="0.7">
+                <circle r="28" fill="none" stroke="#c49a3c" stroke-width="1.1" stroke-dasharray="2 3"/>
+                <circle r="20" fill="none" stroke="#c49a3c" stroke-width="0.9"/>
+                <polygon points="0,-24 4,-4 24,0 4,4 0,24 -4,4 -24,0 -4,-4" fill="#c49a3c" opacity="0.8"/>
+                <polygon points="0,-24 4,-4 0,0" fill="#fff4d2"/>
+                <text y="-29" text-anchor="middle" fill="#f3d78d" font-family="Cinzel, serif" font-size="9" font-weight="700">N</text>
+              </g>
+
+              <!-- Estrellitas sobre el cielo del mapa -->
+              <g fill="#fff5d4" opacity="0.72">
+                <circle cx="92" cy="54" r="1.4"/><circle cx="170" cy="86" r="1.1"/><circle cx="242" cy="40" r="1.6"/>
+                <circle cx="388" cy="48" r="1.3"/><circle cx="484" cy="36" r="1.7"/><circle cx="566" cy="144" r="1.2"/>
+                <circle cx="722" cy="166" r="1.4"/><circle cx="136" cy="148" r="1.2"/>
+              </g>
+
+              <!-- Ruta punteada completa + estela dorada animada de progreso -->
+              <path id="routePath" d="M 96,254 C 166,144 268,224 342,164 C 420,100 474,148 536,102 C 584,66 626,86 668,72" fill="none" stroke="rgba(226,194,122,0.42)" stroke-width="3" stroke-dasharray="5 9" stroke-linecap="round"/>
+              <path id="routeTrail" d="M 96,254 C 166,144 268,224 342,164 C 420,100 474,148 536,102 C 584,66 626,86 668,72" fill="none" stroke="url(#trailGrad)" stroke-width="4.2" stroke-linecap="round" filter="url(#goldGlow)"/>
+
+              <!-- 4 paradas interactivas sobre el mapa -->
+              <g class="map-node" id="node0" data-step="0" transform="translate(96,254)" tabindex="0" role="button">
+                <circle class="node-pulse" r="16" fill="rgba(163,25,42,0.35)"/>
+                <circle class="node-core" r="9" fill="#a3192a" stroke="#f7e7c1" stroke-width="2.2"/>
+                <text y="3.5" text-anchor="middle" font-size="9" fill="#fff">✉</text>
+                <text y="26" text-anchor="middle" class="route-label" id="routeFrom">Tu casa</text>
+              </g>
+
+              <g class="map-node" id="node1" data-step="1" transform="translate(342,164)" tabindex="0" role="button">
+                <circle class="node-pulse" r="15" fill="rgba(226,194,122,0.28)"/>
+                <circle class="node-core" r="8.5" fill="#2c4966" stroke="#e2c27a" stroke-width="2"/>
+                <text y="3.5" text-anchor="middle" font-size="9" fill="#fff5d4">⛰</text>
+                <text y="25" text-anchor="middle" class="route-sub" data-i18n="mapStop1">Montañas y océanos</text>
+              </g>
+
+              <g class="map-node" id="node2" data-step="2" transform="translate(510,115)" tabindex="0" role="button">
+                <circle class="node-pulse" r="15" fill="rgba(75,232,168,0.28)"/>
+                <circle class="node-core" r="8.5" fill="#215c54" stroke="#8ff5cb" stroke-width="2"/>
+                <text y="3.5" text-anchor="middle" font-size="9" fill="#fff">✦</text>
+                <text y="25" text-anchor="middle" class="route-sub" data-i18n="mapStop2">Aurora boreal</text>
+              </g>
+
+              <g class="map-node" id="node3" data-step="3" transform="translate(668,72)" tabindex="0" role="button">
+                <circle class="node-pulse" r="19" fill="rgba(255,222,125,0.38)"/>
+                <circle class="node-core" r="11.5" fill="#a3192a" stroke="#ffe48f" stroke-width="2.6"/>
+                <text y="4" text-anchor="middle" font-size="12" fill="#fff">❄</text>
+                <text y="29" text-anchor="middle" class="route-label pole" id="routeTo">Polo Norte</text>
+              </g>
+
+              <!-- Sobre mágico volador que recorre y gira sobre la ruta -->
+              <g id="routeDot" transform="translate(96,254)" filter="url(#goldGlow)">
+                <circle r="18" fill="rgba(255,232,154,0.34)"/>
+                <g transform="scale(1.18)">
+                  <rect x="-13" y="-9" width="26" height="18" rx="2.5" fill="#fbf4e3" stroke="#7c1624" stroke-width="1.6"/>
+                  <path d="M-13,-9 L0,2 L13,-9" fill="none" stroke="#7c1624" stroke-width="1.4"/>
+                  <circle cx="0" cy="1.5" r="3.2" fill="#a3192a" stroke="#e2c27a" stroke-width="0.9"/>
+                </g>
+              </g>
+            </svg>
+            <div class="map-status-pill" id="mapStatusPill" aria-live="polite">Los elfos carteros recogieron tu carta</div>
+          </div>
+
+          <div class="map-bar" aria-hidden="true"><span id="mapBarFill"></span></div>
+
+          <ul class="steps" id="steps">
+            <li data-i18n="step0">Los elfos carteros recogieron tu carta</li>
+            <li data-i18n="step1">Volando sobre montañas y océanos</li>
+            <li data-i18n="step2">Atravesando la aurora boreal</li>
+            <li data-i18n="step3">¡Llegó al taller de Papá Noel!</li>
+          </ul>
+        </div>
       </div>
     </section>
 
