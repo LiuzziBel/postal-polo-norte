@@ -3,9 +3,9 @@
    Todo ocurre en el navegador: no se guarda ni envía ningún dato.
    ========================================================= */
 (() => {
-  // === CONFIGURACIÓN COMERCIAL (editá estos links cuando publiques en Etsy o tienda) ===
-  const ETSY_KIT_URL = 'https://libelcraft.com';
-  const BUY_PASS_URL = 'https://libelcraft.com';
+  // === CONFIGURACIÓN COMERCIAL (tienda oficial LibelCraft en Etsy) ===
+  const ETSY_KIT_URL = 'https://www.etsy.com/shop/LibelCraft';
+  const BUY_PASS_URL = 'https://www.etsy.com/listing/4634778666';
   // true = pide Pase Dorado (clave mágica o QR del PDF); false = acceso abierto gratuito
   const REQUIRE_PASS = true;
   const VALID_PASSES = ['POLONORTE26', 'NORTHPOLE26', 'NATAL26', 'LIBELNAVIDAD26', 'ELFOS2026'];
